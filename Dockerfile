@@ -1,4 +1,4 @@
-FROM python:alpine
+FROM python:3.7-alpine
 
 LABEL maintainer="Christos Ploutarchou <cploutarchou@gmail.com>"
 
@@ -13,10 +13,9 @@ LABEL org.label-schema.schema-version="1.0.0"
 
 
 # Install required packages
+RUN apk add --update --no-cache curl jq py3-configobj py3-pip py3-setuptools python3 python3-dev libffi-dev nodejs
 RUN apk add --update --virtual=.build-dependencies alpine-sdk nodejs ca-certificates musl-dev gcc make cmake g++ \
-    gfortran libpng-dev freetype-dev libxml2-dev libxslt-dev  gcc gfortran  py-pip build-base wget freetype-dev \
-    libpng-dev openblas-dev
-
+ gfortran libpng-dev freetype-dev libxml2-dev libxslt-dev
 RUN apk add --update git
 
 # Install Jupyter
@@ -41,11 +40,10 @@ RUN apk-install curl ca-certificates && \
 
 ENV LANG=C.UTF-8
 
-# Install Python Packages & Requirements (Done near end to avoid invalidating cache)
+# Install Python Packages & Requirements
 COPY requirements.txt requirements.txt
-RUN python -m pip  install -r requirements.tx
-RUN python -m pip install --upgrade --no-deps --force-reinstall notebook
-#
+RUN pip install -r requirements.txt
+
 RUN python -m pip install jupyterthemes
 RUN python -m pip install --upgrade jupyterthemes
 RUN python -m pip install jupyter_contrib_nbextensions
